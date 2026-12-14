@@ -1,0 +1,47 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Training/evaluation outputs (including current local experiments)
+/results/
+/runs/
+/outputs/
+/paper_run*/
+/smoke/
+/smoke_*/
+/validation*/
+/validation_*.json
+/manual_*/
+*.log
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.tmp
+
+# Local research downloads, vendor clone and archive backups
+/reference/
+*.zip
+*.tar
+*.tar.gz
+
+# Packaging and editor files
+build/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# NFS temporary files for open, unlinked files
+.nfs*

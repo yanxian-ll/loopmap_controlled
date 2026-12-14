@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="801" height="345" viewBox="0 0 801 345" role="img" aria-labelledby="title desc">
+<title id="title">LoopMap controlled experiment</title>
+<desc id="desc">Descriptor and rotation branches form patches alongside a camera token. Alternating frame and global attention feed a rotation head. Fusion reuses the global state on subsequent passes.</desc>
+<defs>
+  <marker id="tip" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8L2 4Z"/></marker>
+  <rect id="token" width="30" height="30" rx="5"/>
+  <g id="three"><use xlink:href="#token"/><use xlink:href="#token" y="40"/><use xlink:href="#token" y="80"/></g>
+  <circle id="node" r="10.2"/>
+  <style>
+    text{font-family:Arial,'Liberation Sans','DejaVu Sans',sans-serif;font-size:15px;text-anchor:middle}
+    .small{font-size:12px}.panel{fill:#f5f5f5;stroke:#666}
+    .edge{fill:none;stroke:black;marker-end:url(#tip)}
+    .frame{fill:#dae8fc;stroke:#6c8ebf}.global{fill:#d5e8d4;stroke:#82b366}
+  </style>
+</defs>
+<rect width="801" height="345" fill="white"/>
+<path d="M10 152L60 122L110 152V202L60 232L10 202Z" fill="none" stroke="#b3b3b3" stroke-width="4"/>
+<g fill="#b3b3b3"><use xlink:href="#node" x="10.5" y="152"/><use xlink:href="#node" x="10.5" y="202"/><use xlink:href="#node" x="60" y="232"/><use xlink:href="#node" x="110" y="202"/><use xlink:href="#node" x="110" y="152"/></g>
+<use xlink:href="#node" x="60" y="122" fill="#d78412"/>
+<g class="edge"><path d="M100 124L125 101"/><path d="M98 222L128 240"/><path d="M259 150H309"/><path d="M259 270H309"/><path d="M372 190H398"/></g>
+<g fill="#ffb366"><use xlink:href="#token" x="215" y="17"/><use xlink:href="#token" x="329" y="55"/></g>
+<text x="165" y="29" fill="#ef8222">Camera<tspan x="165" dy="18">Token</tspan></text>
+<g fill="#66cc00"><use xlink:href="#token" x="215" y="64"/><use xlink:href="#token" x="215" y="104"/><use xlink:href="#token" x="215" y="164"/><use xlink:href="#three" x="329" y="95"/></g>
+<text x="165" y="91" fill="#54b600">Descriptor<tspan x="165" dy="18">Token</tspan></text>
+<text x="229" y="155" font-size="18">⋮</text>
+<text class="small" x="284" y="144" fill="#54b600">MLP</text>
+<g fill="#3399ff"><use xlink:href="#three" x="215" y="214"/><use xlink:href="#three" x="329" y="215"/></g>
+<text x="165" y="236" fill="#258bf2">Rotation<tspan x="165" dy="18">Token</tspan></text>
+<text class="small" x="284" y="264" fill="#258bf2">MLP</text>
+<text class="small" x="385" y="183">cat</text>
+<g class="panel">
+  <rect x="405.5" y=".5" width="150" height="37" rx="5"/>
+  <rect x="405.5" y="56.5" width="150" height="270" rx="22"/>
+  <rect x="605.5" y="56.5" width="50" height="130" rx="8"/>
+  <rect x="605.5" y="194.5" width="50" height="130" rx="8"/>
+</g>
+<g class="frame"><rect x="415.5" y="65.5" width="60" height="240" rx="9"/><use xlink:href="#three" x="615.5" y="206.5"/></g>
+<g class="global"><rect x="485.5" y="65.5" width="60" height="240" rx="9"/><use xlink:href="#three" x="615.5" y="68.5"/></g>
+<text x="480" y="23" style="font-size:17px" fill="#333">Fusion</text>
+<text transform="translate(450 200) rotate(-90)">Frame Attention</text>
+<text transform="translate(520 200) rotate(-90)">Global Attention</text>
+<text class="small" x="480" y="323">× L</text>
+<text class="small" x="580" y="121" fill="#6bad48">Global<tspan x="580" dy="15">Token</tspan></text>
+<text class="small" x="581" y="258" fill="#6499ea">Frame<tspan x="581" dy="15">Token</tspan></text>
+<g class="edge"><path d="M344.5 55V19H405"/><path d="M630.5 56V19H556"/><path d="M445.5 38V65"/><path d="M565 190H595"/><path d="M692 191H721"/></g>
+<text class="small" x="708" y="168">MLP<tspan x="708" dy="15">(Rotation Head)</tspan></text>
+<text transform="translate(775 185) rotate(-90)" fill="#b85400">Loss</text>
+</svg>
