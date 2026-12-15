@@ -29,7 +29,7 @@ Each block applies frame attention followed by global attention. Loop L4 reuses 
 | L2 | 2 | 1 | 1 | Random | 100,000 | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L2.zip) |
 | L4 | 4 | 1 | 1 | Random | 100,000 | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L4.zip) |
 | L8 | 8 | 1 | 1 | Random | 100,000 | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L8.zip) |
-| L16 | 16 | 1 | 1 | Random | 100,000 | — |
+| L16 | 16 | 1 | 1 | Random | 100,000 | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L16.zip) |
 | Loop L4 | 4 | 1–8 (sampled per update) | 1–32 | Trained L4 | 45,000 additional | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/loop_L4.zip) |
 
 ## Installation
@@ -43,7 +43,7 @@ python -m loopmap_controlled --help
 
 ## Pretrained checkpoints
 
-Download a checkpoint from the [model table](#model-comparison) or [Release v0.2.0](https://github.com/yanxian-ll/loopmap_controlled/releases/tag/v0.2.0). Each archive contains `model.pt`, `config.json` and a training summary. Keep the weights and configuration together. Use [SHA256SUMS](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/SHA256SUMS) to verify the files. The archives omit optimizer state.
+Download a checkpoint from the [model table](#model-comparison) or [Release v0.2.0](https://github.com/yanxian-ll/loopmap_controlled/releases/tag/v0.2.0). Each archive contains `model.pt`, `config.json` and a training summary. Keep the weights and configuration together. Use [single_L16.zip.sha256](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L16.zip.sha256) to verify L16 and [SHA256SUMS](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/SHA256SUMS) to verify the other archives. The archives omit optimizer state.
 
 To verify and evaluate Loop L4 on both ring sizes, run the following from the repository root.
 
@@ -108,15 +108,13 @@ The plots use 65-view rings. The middle panel shows up to 50 global-attention la
 | L2 | 1 | 1.0 | 100.00% / 56.33% | 1.0 | 100.00% / 52.89% |
 | L4 | 3 | 3.0 | 99.84% / 4.38% | 3.0 | 99.92% / 1.09% |
 | L8 | 7 | 6.0 | 100.00% / 0.08% | 6.0 | 100.00% / 0.12% |
-| L16 | 12 | 15.0 | 93.28% / 5.94% | 14.4 | 95.78% / 54.88% |
+| L16 | 12 | 15.0 | 97.66% / 53.20% | 15.0 | 94.92% / 43.36% |
 | Loop L4 (K=1) | — | 3.0 | 100.00% / 0.00% | 3.0 | 100.00% / 0.04% |
 | Loop L4 (K=8) | — | 17.0 | 100.00% / 0.27% | 17.0 | 100.00% / 0.47% |
 | Loop L4 (K=16) | — | 32.0 | 100.00% / — | 33.0 | 100.00% / 1.72% |
 | Loop L4 (K=32) | — | 32.0 | 100.00% / — | 64.0 | 100.00% / — |
 
 Paper (65) gives the single-pass radii from [Figure 8](https://arxiv.org/pdf/2612.10865v1#page=16). Last / next shows paired accuracy at each set’s last qualifying hop and the following hop, averaged over sets where that hop exists.
-
-Interim checkpoints: L16 (68,500 steps).
 
 <!-- ring-results:end -->
 
