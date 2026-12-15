@@ -24,13 +24,13 @@ Here $\hat d_i$ is the normalized patch descriptor or a zero vector for a camera
 
 Each block applies frame attention followed by global attention. Loop L4 reuses the same four blocks across passes and fuses the previous state with the original input before each additional pass.
 
-| Model | Blocks per pass | Training passes | Evaluation passes | Initialization | Training updates |
-|---|---:|---:|---:|---|---:|
-| L2 | 2 | 1 | 1 | Random | 100,000 |
-| L4 | 4 | 1 | 1 | Random | 100,000 |
-| L8 | 8 | 1 | 1 | Random | 100,000 |
-| L16 | 16 | 1 | 1 | Random | 100,000 |
-| Loop L4 | 4 | 1–8 (sampled per update) | 1–32 | Trained L4 | 45,000 additional |
+| Model | Blocks per pass | Training passes | Evaluation passes | Initialization | Training updates | Weights |
+|---|---:|---:|---:|---|---:|---|
+| L2 | 2 | 1 | 1 | Random | 100,000 | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L2.zip) |
+| L4 | 4 | 1 | 1 | Random | 100,000 | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L4.zip) |
+| L8 | 8 | 1 | 1 | Random | 100,000 | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/single_L8.zip) |
+| L16 | 16 | 1 | 1 | Random | 100,000 | — |
+| Loop L4 | 4 | 1–8 (sampled per update) | 1–32 | Trained L4 | 45,000 additional | [ZIP](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/loop_L4.zip) |
 
 ## Installation
 
@@ -39,6 +39,21 @@ Use Python 3.10 or newer. Install PyTorch for your hardware first, then run thes
 ```bash
 python -m pip install -e .
 python -m loopmap_controlled --help
+```
+
+## Pretrained checkpoints
+
+Download a checkpoint from the [model table](#model-comparison) or [Release v0.2.0](https://github.com/yanxian-ll/loopmap_controlled/releases/tag/v0.2.0). Each archive contains `model.pt`, `config.json` and a training summary. Keep the weights and configuration together. Use [SHA256SUMS](https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0/SHA256SUMS) to verify the files. The archives omit optimizer state.
+
+To verify and evaluate Loop L4 on both ring sizes, run the following from the repository root.
+
+```bash
+base=https://github.com/yanxian-ll/loopmap_controlled/releases/download/v0.2.0
+curl -fLO "$base/loop_L4.zip"
+curl -fLO "$base/SHA256SUMS"
+grep '  loop_L4\.zip$' SHA256SUMS | sha256sum -c -
+unzip loop_L4.zip -d results
+python -m loopmap_controlled evaluate results/loop_L4/model.pt --out results/loop_L4_v0.2.0 --loops 32
 ```
 
 ## Train and evaluate
