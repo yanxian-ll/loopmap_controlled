@@ -76,7 +76,7 @@ Train and evaluate all five models sequentially on one GPU.
 bash scripts/run_hybrid.sh results/full
 ```
 
-The standard evaluation writes `ring_results.png` and `ring_results.md` next to the model directories. The full run saves them in `results/full/dual-bias/`.
+The default evaluation writes `ring_results.png` and `ring_results.md` to the evaluation directory. Loop L4 runs for 32 passes and reports K = 1, 8, 16 and 32. The full run also combines all models in `results/full/dual-bias/`.
 
 ## Results
 
@@ -84,7 +84,7 @@ We follow [Appendix H, Figure 8](https://arxiv.org/pdf/2612.10865v1#page=16) and
 
 ![Training rings, global attention depth versus radius posed, and per-view accuracy by hop](assets/figures/ring_results.png)
 
-The plots use 65-view rings. Error bars show the range across sets and disappear when all five agree. The right panel scores each view individually. The 129-view column tests extrapolation beyond the training range.
+The plots use 65-view rings. The middle panel shows up to 50 global-attention layers (12 passes for Loop L4). Error bars show the range across sets and disappear when all five agree. The right panel compares single-pass models with Loop L4 after 8, 16 and 32 passes. It scores individual views, while the table requires both views at a hop to be correct. Ring 129 tests extrapolation beyond the training range.
 
 <!-- ring-results:start -->
 
@@ -92,12 +92,16 @@ The plots use 65-view rings. Error bars show the range across sets and disappear
 |---|---:|---:|---:|---:|---:|
 | L2 | 1 | 1.0 | 100.00% / 56.33% | 1.0 | 100.00% / 52.89% |
 | L4 | 3 | 3.0 | 99.84% / 4.38% | 3.0 | 99.92% / 1.09% |
-| L8 | 7 | 6.0 | 93.87% / 0.08% | 6.0 | 94.14% / 0.04% |
-| L16 | 12 | 5.0 | 92.46% / 88.52% | 5.0 | 93.12% / 87.73% |
+| L8 | 7 | 6.0 | 100.00% / 0.08% | 6.0 | 100.00% / 0.12% |
+| L16 | 12 | 15.0 | 93.28% / 5.94% | 14.4 | 95.78% / 54.88% |
+| Loop L4 (K=1) | — | 3.0 | 100.00% / 0.00% | 3.0 | 100.00% / 0.04% |
+| Loop L4 (K=8) | — | 17.0 | 100.00% / 0.27% | 17.0 | 100.00% / 0.47% |
+| Loop L4 (K=16) | — | 32.0 | 100.00% / — | 33.0 | 100.00% / 1.72% |
+| Loop L4 (K=32) | — | 32.0 | 100.00% / — | 64.0 | 100.00% / — |
 
 Paper (65) gives the single-pass radii from [Figure 8](https://arxiv.org/pdf/2612.10865v1#page=16). Last / next shows paired accuracy at each set’s last qualifying hop and the following hop, averaged over sets where that hop exists.
 
-Interim checkpoints: L8 (18,500 steps), L16 (5,000 steps).
+Interim checkpoints: L16 (68,500 steps).
 
 <!-- ring-results:end -->
 

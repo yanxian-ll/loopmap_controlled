@@ -25,15 +25,3 @@ def main():
         p.error("Use positive sizes and distinct radii")
     torch.set_num_threads(4)
     run(a)
-    out = Path(a.out)
-    if out.name == "test" and out.parent.name in {
-        "single_L2",
-        "single_L4",
-        "single_L8",
-        "single_L16",
-        "loop_L4",
-    }:
-        from ..evaluation.figures import render
-
-        if render(out.parent.parent):
-            print("Ring report:", out.parent.parent / "ring_results.png")

@@ -45,3 +45,5 @@ dist/
 
 # NFS temporary files for open, unlinked files
 .nfs*
+
+reference_free/

@@ -48,3 +48,7 @@ def run(a):
             print(rows[-1], flush=True)
             dump(out / "summary.csv", rows)
             dump(out / "per_hop.csv", hops)
+    if sorted(a.radii) == [32, 64]:
+        from .figures import render_evaluation
+
+        render_evaluation(out, model.fusion is not None)

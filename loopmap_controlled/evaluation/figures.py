@@ -8,6 +8,12 @@ import pandas as pd
 from matplotlib.figure import Figure
 
 COLORS = {2: "#88c9ef", 4: "#48a8e4", 8: "#147fce", 16: "#004eaa"}
+LOOP_STYLES = {
+    8: ("#00796e", "o", "-"),
+    16: ("#cb5900", "^", "--"),
+    32: ("#873d9d", "D", "-."),
+}
+MAX_PLOT_LAYERS = 50
 INK = "#233956"
 
 
@@ -69,17 +75,19 @@ def graph(ax, w):
 
 
 def plot(data, path):
-    fig = Figure(figsize=(12, 3.45), layout="constrained")
-    grid = fig.add_gridspec(3, 3, width_ratios=[0.58, 1, 1])
+    fig = Figure(figsize=(12.6, 4.05), layout="constrained")
+    grid = fig.add_gridspec(
+        4, 3, width_ratios=[0.51, 1, 1.15], height_ratios=[1, 1, 1, 0.42]
+    )
     for i, w in enumerate([1, 2, 4]):
         a = fig.add_subplot(grid[i, 0])
         graph(a, w)
         if i == 0:
             a.set_title("Training view graphs", fontsize=11, color=INK)
-    mid, right = [fig.add_subplot(grid[:, i]) for i in [1, 2]]
+    mid, right = [fig.add_subplot(grid[:3, i]) for i in [1, 2]]
     for ax, title in [
         (mid, "Layers vs. radius posed"),
-        (right, "Per-hop accuracy, single pass"),
+        (right, "Per-hop accuracy"),
     ]:
         ax.set_title(title, fontsize=11, color=INK)
         ax.spines[["top", "right"]].set_visible(False)
@@ -98,7 +106,7 @@ def plot(data, path):
     mid.plot(
         r, 1 + np.log2(r), color="#abbac6", lw=2.3, label=r"Doubling: $1+\log_2 r$"
     )
-    mid.set(xlim=(0, 33), xticks=[0, 8, 16, 24, 32], ylim=(0, 34))
+    mid.set(xlim=(0, 33), xticks=[0, 8, 16, 24, 32], ylim=(0, MAX_PLOT_LAYERS))
     for name, df in data[data.test_radius == 32].groupby("model", sort=False):
         depth = df.layers.iloc[0]
         stats = df[df.hop == 1].groupby("loop").radius_posed.agg(["mean", "min", "max"])
@@ -107,7 +115,7 @@ def plot(data, path):
             complete = np.flatnonzero(stats["min"] == 32)
             if complete.size:
                 stats = stats.iloc[: complete[0] + 1]
-            mid.set_ylim(0, max(34, 4 * stats.index.max() + 4))
+            stats = stats[stats.index * depth <= MAX_PLOT_LAYERS]
         m = stats["mean"].to_numpy()
         mid.errorbar(
             m,
@@ -122,7 +130,27 @@ def plot(data, path):
             label=name,
             zorder=4,
         )
-        if not loop:
+        if loop:
+            curves = {
+                k: style for k, style in LOOP_STYLES.items() if k in df.loop.values
+            }
+            if not curves:
+                curves[max(df.loop)] = LOOP_STYLES[8]
+            for offset, (k, (color, marker, line)) in enumerate(curves.items()):
+                acc = df[df.loop == k].groupby("hop").view_accuracy.mean() * 100
+                if not acc.empty:
+                    right.plot(
+                        acc.index,
+                        acc,
+                        color=color,
+                        marker=marker,
+                        ls=line,
+                        ms=4,
+                        mfc="white",
+                        markevery=(offset, len(curves)),
+                        label=f"Loop L4 (K={k})",
+                    )
+        else:
             acc = df.groupby("hop").view_accuracy.mean() * 100
             right.plot(
                 acc.index,
@@ -131,20 +159,53 @@ def plot(data, path):
                 ms=3,
                 mfc="white",
                 color=COLORS[depth],
-                label=f"$L={depth}$",
+                label=name,
             )
-    mid.legend(loc="upper left", frameon=False, fontsize=8, labelcolor=INK)
-    if right.get_legend_handles_labels()[0]:
-        right.legend(loc="center right", frameon=False, fontsize=9, labelcolor=INK)
+    # Keep the legends outside the data area as new checkpoints are added.
+    for col, ax in enumerate((mid, right), start=1):
+        legend = fig.add_subplot(grid[3, col])
+        legend.axis("off")
+        handles, labels = ax.get_legend_handles_labels()
+        if handles:
+            legend.legend(
+                handles,
+                labels,
+                loc="center",
+                ncol=4,
+                frameon=False,
+                fontsize=8,
+                labelcolor=INK,
+                columnspacing=1.1,
+                handlelength=2,
+            )
     fig.savefig(path, dpi=200, facecolor="white")
 
 
-def render(root):
+def render_evaluation(out, loop):
+    """Write a standalone report, then refresh any standard comparison directory."""
+    out = Path(out)
+    df = pd.read_csv(out / "per_hop.csv")
+    depth = int(df.layers.iloc[0])
+    if depth not in COLORS or (loop and depth != 4):
+        return
+    df["model"] = "Loop L4" if loop else f"L{depth}"
+    render(out, [df])
+    print("Ring report:", out / "ring_results.png")
+    folder = out.parent
+    if folder.parent.name == "interim" and folder.name.isdecimal():
+        folder = folder.parent.parent
+    expected = "loop_L4" if loop else f"single_L{depth}"
+    if out.name == "test" and folder.name == expected and render(folder.parent):
+        print("Combined ring report:", folder.parent / "ring_results.png")
+
+
+def render(root, frames=None):
     from tempfile import TemporaryDirectory
 
     root = Path(root)
     with TemporaryDirectory(dir=root) as staging:
-        frames = list(collect(root))
+        if frames is None:
+            frames = list(collect(root))
         if not frames:
             return False
         data = pd.concat(frames, ignore_index=True)
@@ -155,7 +216,7 @@ def render(root):
         ]
         for name, df in data.groupby("model", sort=False):
             passes = set(df.loop)
-            for k in sorted({1, 8, 16, 32, max(passes)} & passes):
+            for k in sorted({1, *LOOP_STYLES, max(passes)} & passes):
                 label = name if name in paper else f"{name} (K={k})"
                 cells = [label, str(paper.get(name, "—"))]
                 for radius in (32, 64):
@@ -179,9 +240,10 @@ def render(root):
             ]
         )
         interim = [
-            f"{df.model.iloc[0]} ({df.step.iloc[0]:,} steps)"
+            f"{df.model.iloc[0]} ({df.step.iloc[0]:,} steps"
+            + (f", K=1–{df.loop.max()})" if df.model.iloc[0] == "Loop L4" else ")")
             for df in frames
-            if df.status.iloc[0] == "Interim"
+            if "status" in df and df.status.iloc[0] == "Interim"
         ]
         if interim:
             rows.extend(["", "Interim checkpoints: " + ", ".join(interim) + "."])
